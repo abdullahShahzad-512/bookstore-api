@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "Bookstore API",
+    "description": "Complete collection for the Bookstore REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "book_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/",
+        "description": "Check if the API is running"
+      }
+    },
+    {
+      "name": "Create Book - Atomic Habits",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.collectionVariables.set('book_id', res.id);",
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Has ID', () => pm.expect(res.id).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/books/",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Atomic Habits\",\n  \"author\": \"James Clear\",\n  \"price\": 20.00,\n  \"isbn\": \"9780735211292\",\n  \"published_date\": \"2018-10-16\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Book - The Alchemist",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/books/",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"The Alchemist\",\n  \"author\": \"Paulo Coelho\",\n  \"price\": 15.00,\n  \"isbn\": \"9780062315007\",\n  \"published_date\": \"1988-05-01\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get All Books",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/books/?skip=0&limit=10",
+          "host": ["{{base_url}}"],
+          "path": ["books", ""],
+          "query": [
+            { "key": "skip", "value": "0" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Search Books by Title",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/books/?search=atomic",
+          "host": ["{{base_url}}"],
+          "path": ["books", ""],
+          "query": [{ "key": "search", "value": "atomic" }]
+        }
+      }
+    },
+    {
+      "name": "Get Book by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/books/{{book_id}}"
+      }
+    },
+    {
+      "name": "Update Book Price",
+      "request": {
+        "method": "PUT",
+        "url": "{{base_url}}/books/{{book_id}}",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 17.99\n}"
+        }
+      }
+    },
+    {
+      "name": "Update Book - Multiple Fields",
+      "request": {
+        "method": "PUT",
+        "url": "{{base_url}}/books/{{book_id}}",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Atomic Habits (Updated Edition)\",\n  \"price\": 22.50\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete Book",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/books/{{book_id}}"
+      }
+    },
+    {
+      "name": "Error - Duplicate ISBN",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/books/",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Another Book\",\n  \"author\": \"Someone\",\n  \"price\": 10,\n  \"isbn\": \"9780735211292\",\n  \"published_date\": \"2020-01-01\"\n}"
+        },
+        "description": "Should return 409 Conflict"
+      }
+    },
+    {
+      "name": "Error - Book Not Found",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/books/000000000000000000000000",
+        "description": "Should return 404 Not Found"
+      }
+    }
+  ]
+}
